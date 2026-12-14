@@ -151,14 +151,17 @@ public:
     float getPopupTimer() const { return popupTimer; }
 
     void renderHUD(sf::RenderWindow& window, float powerRatio, bool isCharging, const std::string& stateLabel) const {
+        bool isFoulBallInHand = (stateLabel.find("FOUL") != std::string::npos);
         bool isBallInHand = (stateLabel.find("BALL-IN-HAND") != std::string::npos ||
                              stateLabel.find("BALL IN HAND") != std::string::npos);
         bool isVictory = (stateLabel == "VICTORY");
 
-        sf::Color stateOutline = isBallInHand ? sf::Color(235, 75, 75)
-                               : (isVictory ? sf::Color(245, 200, 60) : sf::Color(78, 96, 118));
-        sf::Color stateTextCol = isBallInHand ? sf::Color(255, 105, 105)
-                               : (isVictory ? sf::Color(255, 215, 65) : sf::Color(235, 240, 246));
+        sf::Color stateOutline = isFoulBallInHand ? sf::Color(235, 75, 75)
+                               : (isBallInHand ? sf::Color(80, 190, 240)
+                               : (isVictory ? sf::Color(245, 200, 60) : sf::Color(78, 96, 118)));
+        sf::Color stateTextCol = isFoulBallInHand ? sf::Color(255, 105, 105)
+                               : (isBallInHand ? sf::Color(120, 215, 255)
+                               : (isVictory ? sf::Color(255, 215, 65) : sf::Color(235, 240, 246)));
 
         drawPanel(window, 98.0f, 10.0f, 240.0f, 42.0f);
         drawPanel(window, 350.0f, 10.0f, 300.0f, 42.0f, stateOutline);

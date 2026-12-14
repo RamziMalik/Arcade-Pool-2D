@@ -59,7 +59,10 @@ static void verifyRules()
     assert(board.isPositionValid({400.0f, 340.0f}, testBalls, 12.0f));
 
     PoolEngine engine(false);
-    assert(engine.getState() == GameState::AIMING);
+    assert(engine.getState() == GameState::BALL_IN_HAND);
+    assert(!engine.strikeCueBall({1.0f, 0.0f}, 0.5f));
+    assert(!engine.placeCueBall({145.0f, 340.0f}) && engine.getState() == GameState::BALL_IN_HAND);
+    assert(engine.placeCueBall({320.0f, 340.0f}) && engine.getState() == GameState::AIMING);
     assert(!engine.placeCueBall({400.0f, 340.0f}));
     assert(!engine.strikeCueBall({1.0f, 0.0f}, 0.0f));
 
@@ -96,7 +99,7 @@ static void verifyRules()
     assert(engine.getHUD().getComboCount() == 1);
 
     engine.setupRackFormation();
-    assert(engine.getState() == GameState::AIMING && engine.getHUD().getScore() == 0);
+    assert(engine.getState() == GameState::BALL_IN_HAND && !balls[0].getIsActive() && engine.getHUD().getScore() == 0);
 }
 
 int main()

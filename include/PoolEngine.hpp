@@ -41,7 +41,7 @@ private:
     {
         switch (state)
         {
-        case GameState::BALL_IN_HAND: return "FOUL! BALL-IN-HAND";
+        case GameState::BALL_IN_HAND: return foulThisTurn ? "FOUL! BALL-IN-HAND" : "BALL-IN-HAND";
         case GameState::AIMING:       return "AIMING";
         case GameState::SIMULATING:   return "SIMULATING";
         case GameState::VICTORY:      return "VICTORY";
@@ -130,7 +130,7 @@ private:
 
 public:
     explicit PoolEngine(bool openWindow = true)
-        : state(GameState::AIMING),
+        : state(GameState::BALL_IN_HAND),
           physicsSolver(0.96f, 6),
           tableFriction(0.75f),
           currentMousePos(0.0f, 0.0f),
@@ -211,6 +211,7 @@ public:
 
         sf::Vector2f cuePos(board.getHeadStringX(), board.getCenterY());
         balls.emplace_back(0, true, cuePos, ballRadius);
+        balls.back().setActive(false);
 
         const int rackOrder[15] = {
             1,
@@ -236,12 +237,17 @@ public:
             }
         }
 
-        currentMousePos = sf::Vector2f(startX, startY);
+        currentMousePos = cuePos;
+        if (window.isOpen())
+        {
+            sf::Vector2i mp = sf::Mouse::getPosition(window);
+            currentMousePos = sf::Vector2f(static_cast<float>(mp.x), static_cast<float>(mp.y));
+        }
         aimSystem.reset(currentMousePos);
         targetPocketedThisTurn = false;
         foulThisTurn = false;
         hud.reset();
-        state = GameState::AIMING;
+        state = GameState::BALL_IN_HAND;
     }
 
     void initGame()
